@@ -1,0 +1,6 @@
+{
+  "name": "AuraSnap",
+  "description": "AI-powered photobooth with beauty enhancements, AI filters, and instant exports.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

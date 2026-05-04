@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isEmailVerified() { return request.auth.token.email_verified == true; }
+    
+    function isAdmin() { 
+      return isSignedIn() && 
+             isEmailVerified() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid)); 
+    }
+
+    // --- Entity Validation ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'email', 'provider', 'createdAt', 'updatedAt']) &&
+             data.keys().size() >= 5 && // allow for optional image
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && data.email.matches('^[^@]+@[^@]+\\.[^@]+$') &&
+             data.provider in ['google', 'github'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll(['userId', 'originalUrl', 'status', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.originalUrl is string && data.originalUrl.size() < 1000 &&
+             data.status in ['original', 'processed'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidExport(data) {
+      return data.keys().hasAll(['photoId', 'format', 'quality', 'downloadedAt']) &&
+             data.photoId is string &&
+             data.format in ['png', 'jpg'] &&
+             data.quality in ['sd', 'hd'] &&
+             data.downloadedAt is timestamp &&
+             exists(/databases/$(database)/documents/photos/$(data.photoId)) &&
+             get(/databases/$(database)/documents/photos/$(data.photoId)).data.userId == request.auth.uid;
+    }
+
+    // --- Match Blocks ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().createdAt == request.time &&
+                    incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'image', 'updatedAt']) &&
+                       incoming().updatedAt == request.time;
+    }
+
+    match /photos/{photoId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(photoId) && isValidPhoto(incoming()) &&
+                    incoming().createdAt == request.time;
+      allow update: if isSignedIn() && existing().userId == request.auth.uid &&
+                       isValidPhoto(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['processedUrl', 'status']) &&
+                       incoming().userId == existing().userId; // Immutable owner
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /filters/{filterId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /backgrounds/{backgroundId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /exports/{exportId} {
+      allow get: if isSignedIn() && exists(/databases/$(database)/documents/photos/$(existing().photoId)) &&
+                    get(/databases/$(database)/documents/photos/$(existing().photoId)).data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(exportId) && isValidExport(incoming()) &&
+                    incoming().downloadedAt == request.time;
+    }
+  }
+}

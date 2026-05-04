@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "image": { "type": "string" },
+        "provider": { "type": "string", "enum": ["google", "github"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "provider", "createdAt", "updatedAt"]
+    },
+    "Photo": {
+      "title": "Photo",
+      "description": "A photo captured by a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "originalUrl": { "type": "string" },
+        "processedUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["original", "processed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "originalUrl", "status", "createdAt"]
+    },
+    "Filter": {
+      "title": "Filter",
+      "description": "Available AI filters",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "previewUrl": { "type": "string" }
+      },
+      "required": ["name", "type", "previewUrl"]
+    },
+    "Background": {
+      "title": "Background",
+      "description": "Available backgrounds for removal/replacement",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "type": { "type": "string" }
+      },
+      "required": ["name", "imageUrl", "type"]
+    },
+    "Export": {
+      "title": "Export",
+      "description": "Records of exported photos",
+      "type": "object",
+      "properties": {
+        "photoId": { "type": "string" },
+        "format": { "type": "string", "enum": ["png", "jpg"] },
+        "quality": { "type": "string", "enum": ["sd", "hd"] },
+        "downloadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["photoId", "format", "quality", "downloadedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Individual user profiles"
+    },
+    "photos/{photoId}": {
+      "schema": "Photo",
+      "description": "Captured and processed photos"
+    },
+    "filters/{filterId}": {
+      "schema": "Filter",
+      "description": "Static collection of available filters"
+    },
+    "backgrounds/{backgroundId}": {
+      "schema": "Background",
+      "description": "Static collection of available backgrounds"
+    },
+    "exports/{exportId}": {
+      "schema": "Export",
+      "description": "Logs of user exports"
+    }
+  }
+}

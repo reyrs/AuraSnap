@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-studio-accent: #d4af37;
+  
+  --radius-xl: 32px;
+  --radius-2xl: 48px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Map old names to new ones for compatibility */
+  --color-studio-bg: var(--background);
+  --color-studio-ink: var(--foreground);
+}
+
+@layer base {
+  :root {
+    --background: #f5f2ed;
+    --foreground: #1a1a1a;
+    --primary: #1a1a1a;
+    --primary-foreground: #ffffff;
+    --border: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --input: color-mix(in srgb, var(--foreground) 5%, transparent);
+    --ring: #d4af37;
+    --accent: #f0f0f0;
+    --accent-foreground: #1a1a1a;
+    --muted: #e5e5e5;
+    --muted-foreground: #737373;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: #0a0a0a;
+    --foreground: #f5f5f5;
+    --primary: #f5f5f5;
+    --primary-foreground: #000000;
+    --border: color-mix(in srgb, var(--foreground) 15%, transparent);
+    --input: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --accent: #1a1a1a;
+    --accent-foreground: #f5f5f5;
+    --muted: #262626;
+    --muted-foreground: #a3a3a3;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif font-light;
+  }
+}
+
+.glass-surface {
+  @apply bg-background/40 backdrop-blur-xl border border-border;
+}
+
+.studio-card {
+  @apply bg-background rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-border;
+}
