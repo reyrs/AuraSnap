@@ -6,7 +6,7 @@
 
 AuraSnap adalah web aplikasi photobooth digital berbasis AI untuk mengambil, mengedit, dan menyimpan foto portrait dengan tampilan modern seperti studio.
 
-View app in AI Studio: https://ai.studio/apps/c945092b-3de4-40a5-bb7b-484075fa57e6
+
 
 ## Fitur Utama
 
